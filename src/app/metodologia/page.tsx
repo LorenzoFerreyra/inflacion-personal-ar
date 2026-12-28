@@ -13,12 +13,14 @@ export const metadata: Metadata = {
 export default async function MetodologiaPage() {
   const chainIds = await getChainList();
   return (
-    <div className="animate-fade-in">
+    <div className="animate-fade-in prose-width mx-auto">
       <h1 className="font-display text-[26px] font-semibold text-zinc-50 mb-8">
         Metodolog&iacute;a
       </h1>
 
-      <article className="prose-width space-y-10 mb-14 text-base text-zinc-300 leading-relaxed">
+      <DataFlowDiagram chains={chainIds} />
+
+      <article className="space-y-10 mt-6 text-base text-zinc-300 leading-relaxed">
         <section className="space-y-4">
           <h2 className="font-display text-xl font-semibold text-zinc-50">
             Fuente de datos
@@ -121,8 +123,6 @@ export default async function MetodologiaPage() {
           </p>
         </section>
       </article>
-
-      <DataFlowDiagram chains={chainIds} />
     </div>
   );
 }

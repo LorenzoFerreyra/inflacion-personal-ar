@@ -134,6 +134,9 @@ const ICON_MAP = {
   chart: ChartIcon,
 } as const;
 
+// Centro horizontal (en %) de cada etapa: son columnas de igual ancho.
+const stageCenter = (i: number) => ((i + 0.5) / STAGES.length) * 100;
+
 interface Particle {
   id: number;
   fromStage: number;
@@ -200,11 +203,11 @@ export default function DataFlowDiagram({ chains = [] }: Props) {
   return (
     <div
       ref={containerRef}
-      className="border-t border-hairline pt-6 space-y-6"
+      className="space-y-6"
     >
-      <h3 className="text-[15px] font-medium text-zinc-50 mb-2">
+      <h2 className="font-display text-xl font-semibold text-zinc-50">
         Flujo de datos
-      </h3>
+      </h2>
 
       {/* Pipeline */}
       <div className="relative">
@@ -270,8 +273,8 @@ export default function DataFlowDiagram({ chains = [] }: Props) {
         >
           {/* Background track */}
           {[0, 1, 2, 3].map((i) => {
-            const x1 = `${(i / (STAGES.length - 1)) * 100 + 6}%`;
-            const x2 = `${((i + 1) / (STAGES.length - 1)) * 100 - 6}%`;
+            const x1 = `${stageCenter(i) + 6}%`;
+            const x2 = `${stageCenter(i + 1) - 6}%`;
             return (
               <line
                 key={i}
@@ -289,8 +292,8 @@ export default function DataFlowDiagram({ chains = [] }: Props) {
           {/* Animated particles */}
           {particles.map((p) => {
             if (p.progress > 1) return null;
-            const fromPct = (p.fromStage / (STAGES.length - 1)) * 100 + 6;
-            const toPct = ((p.fromStage + 1) / (STAGES.length - 1)) * 100 - 6;
+            const fromPct = stageCenter(p.fromStage) + 6;
+            const toPct = stageCenter(p.fromStage + 1) - 6;
             const cx = fromPct + (toPct - fromPct) * p.progress;
             const opacity =
               p.progress < 0.1
@@ -319,14 +322,10 @@ export default function DataFlowDiagram({ chains = [] }: Props) {
         </svg>
       </div>
 
-      {/* Detail panel */}
-      <div
-        className={`overflow-hidden transition-all duration-500 ${
-          activeStage !== null ? "max-h-40 opacity-100" : "max-h-0 opacity-0"
-        }`}
-      >
-        {activeStage !== null && (
-          <div className="rounded-sm border border-hairline bg-panel p-4 mt-2">
+      {/* Detail panel: alto reservado para que el texto de abajo no salte */}
+      <div className="min-h-44 sm:min-h-32">
+        {activeStage !== null ? (
+          <div className="rounded-sm border border-hairline bg-panel p-4 animate-fade-in">
             <div className="flex items-center gap-2 mb-2">
               <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
               <span className="text-sm font-medium text-amber-300/90">
@@ -337,15 +336,14 @@ export default function DataFlowDiagram({ chains = [] }: Props) {
               {stageDescriptions[STAGES[activeStage].id]}
             </p>
           </div>
+        ) : (
+          <div className="flex items-center justify-center gap-3 pt-1">
+            <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+            <p className="text-xs text-zinc-500">
+              Datos actualizados diariamente de forma automática
+            </p>
+          </div>
         )}
-      </div>
-
-      {/* Live counter */}
-      <div className="flex items-center justify-center gap-3 pt-1">
-        <div className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-        <p className="text-xs text-zinc-500">
-          Datos actualizados diariamente de forma automática
-        </p>
       </div>
     </div>
   );
