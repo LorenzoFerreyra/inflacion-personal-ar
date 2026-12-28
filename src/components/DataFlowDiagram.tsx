@@ -212,21 +212,21 @@ export default function DataFlowDiagram({ chains = [] }: Props) {
       {/* Pipeline */}
       <div className="relative">
         {/* Stage nodes */}
-        <div className="flex items-center justify-between gap-1 relative z-10">
+        <div className="flex items-start justify-between sm:gap-1 relative z-10">
           {STAGES.map((stage, i) => {
             const Icon = ICON_MAP[stage.icon];
             const isActive = activeStage === i;
             return (
               <div
                 key={stage.id}
-                className="flex flex-col items-center gap-2 flex-1 cursor-pointer group"
+                className="flex flex-col items-center gap-2 flex-1 min-w-0 cursor-pointer group"
                 onMouseEnter={() => setActiveStage(i)}
                 onMouseLeave={() => setActiveStage(null)}
               >
                 {/* Node */}
                 <div
                   className={`
-                    relative w-14 h-14 md:w-16 md:h-16 rounded-sm border
+                    relative w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-sm border
                     flex items-center justify-center transition-all duration-300
                     ${
                       isActive
@@ -251,7 +251,7 @@ export default function DataFlowDiagram({ chains = [] }: Props) {
                 {/* Label */}
                 <div className="text-center">
                   <p
-                    className={`text-xs md:text-sm font-medium transition-colors duration-300 ${
+                    className={`text-[10px] tracking-tight sm:text-xs sm:tracking-normal md:text-sm font-medium transition-colors duration-300 ${
                       isActive ? "text-amber-300" : "text-zinc-300"
                     }`}
                   >
@@ -268,7 +268,7 @@ export default function DataFlowDiagram({ chains = [] }: Props) {
 
         {/* Connector lines + particles (SVG overlay) */}
         <svg
-          className="absolute top-7 md:top-8 left-0 w-full h-3 z-0 pointer-events-none"
+          className="absolute top-6 sm:top-7 md:top-8 -translate-y-1/2 left-0 w-full h-3 z-0 pointer-events-none"
           preserveAspectRatio="none"
         >
           {/* Background track */}
