@@ -76,8 +76,7 @@ export default function VariedadesView() {
             súper, así que es orientativo; la banda muestra dónde está la mitad de los productos.
           </li>
           <li>
-            Disco, Jumbo y Vea entran solo con precios que coinciden con los de otra cadena: parte de su catálogo
-            tiene precios inválidos. Mayo empieza el 14, cuando arrancó el relevamiento.
+            Disco, Jumbo y Vea entran solo con precios que coinciden con los de otra cadena. Mayo empieza el 14, cuando arrancó el relevamiento.
           </li>
         </ul>
       </div>

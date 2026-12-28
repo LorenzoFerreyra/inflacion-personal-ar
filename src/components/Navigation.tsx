@@ -61,7 +61,7 @@ export default function Navigation() {
       <nav aria-label="Navegación principal">
         <div className="max-w-7xl mx-auto px-6">
           {/* Masthead */}
-          <div className="flex items-baseline justify-between gap-4 pt-4 pb-2.5 border-b border-hairline">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 pt-4 pb-2.5 border-b border-hairline">
             <Link
               href="/"
               aria-label="Ir a inicio"
@@ -73,12 +73,12 @@ export default function Navigation() {
             </Link>
 
             {/* IPC readout + period selector */}
-            <div className="flex items-baseline gap-2 whitespace-nowrap">
+            <div className="flex items-baseline gap-2 whitespace-nowrap max-sm:-my-2">
               <span
                 className="text-[11px] uppercase text-zinc-500"
                 title="IPC del INDEC: nivel general, total nacional, último mes publicado. Es solo una referencia: las comparaciones se hacen por clase en Índices."
               >
-                <span className="hidden sm:inline">IPC </span>INDEC
+                IPC INDEC
               </span>
               <span
                 className={`tabular text-sm font-bold ${ipcError ? "text-zinc-500" : "text-amber-400"}`}

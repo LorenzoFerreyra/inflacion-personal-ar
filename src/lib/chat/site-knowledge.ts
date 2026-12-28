@@ -57,7 +57,8 @@ export const SITE_SECTIONS: { ruta: string; nombre: string; descripcion: string 
 const METODOLOGIA = `- Los precios se relevan todos los días de los portales públicos de precios de las cadenas (regulación de transparencia de precios). Son precios de góndola/lista, no incluyen promociones bancarias ni descuentos por cantidad.
 - Cada producto se asigna a una clase COICOP del INDEC por su nombre, con reglas revisadas a mano; lo que no se reconoce queda sin clasificar y no entra en los índices.
 - Índice por clase: precio de lista promedio mensual de cada producto en cada cadena, sin atípicos; cada producto se compara consigo mismo en la misma cadena mes a mes (variaciones de más del doble o menos de la mitad se descartan como errores de carga); media geométrica por cadena (mínimo 30 productos comparables) y todas las cadenas pesan igual; grupos y divisiones con ponderadores del INDEC para GBA.
-- En Disco, Jumbo y Vea parte del catálogo tiene precios inválidos: de esas cadenas solo entra el precio que coincide (entre la mitad y el doble) con el de otras cadenas.
+- Control de precios: de Disco, Jumbo y Vea se usan solo los productos con stock (publican también los que ya no venden, con precios viejos), y se descartan los precios que difieren más de tres veces de otras cadenas o de su propia historia.
+- En los índices, de Disco, Jumbo y Vea solo entra el precio que coincide (entre la mitad y el doble) con el de otras cadenas.
 - Cada índice se compara con la serie del INDEC del mismo código, región GBA, mismos meses; nunca contra el nivel general (que incluye alquileres, transporte y servicios).
 - Variación por producto (Productos): precio más reciente vs. inicio del período (30, 90 o 365 días); solo si ese inicio es posterior al 1/7/2026, porque hasta junio tres cadenas publicaban precios en otra escala.
 - El observatorio no reemplaza las mediciones oficiales: solo mide precios de góndola en cadenas seleccionadas.`;

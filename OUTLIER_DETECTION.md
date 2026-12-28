@@ -1,127 +1,51 @@
-# Outlier Detection — Frontend Integration Guide
+# Precios imposibles
 
-## What changed
+Dos defensas, en este orden.
 
-A new column `is_outlier` was added to the `price_series` table. The ETL pipeline now automatically flags suspicious prices after each run using IQR-based statistical detection.
+## 1. Productos sin stock (`load/disponibilidad.py`)
 
-## Column: `is_outlier`
+La API de Disco, Jumbo y Vea devuelve todo su catálogo histórico, unos 280.000
+productos por cadena. La mayoría no tiene stock y conserva el precio del último
+día en que se vendió: de ahí salían los cafés a $851. El loader carga de esas
+tres cadenas solo lo que figura disponible.
 
-| Value | Layer | Example |
-|-------|-------|---------|
-| `0` | Clean price | Normal product price |
-| `1` | Cross-chain outlier | Supertop lists tuna at $1,399 while Disco/Jumbo/Vea all say $21 |
-| `2` | Temporal outlier | A product jumps from $500 to $50,000 overnight across all chains |
-| `3` | Category outlier | A product priced orders of magnitude away from its category peers (requires granular subcategories to be effective) |
-| `4` | Zero/invalid price | `precio_promo` is $0 or negative — always a data error |
+El filtro es por cadena:
 
-**Note:** NULL `precio_promo` is NOT flagged — it means there's no promotional price and `precio_lista` should be used instead.
+| Cadena | Stock |
+|---|---|
+| Disco, Jumbo, Vea | se filtra en el loader con la columna `disponible` |
+| Carrefour, Chango Más, Supertop | ya lo descarta el scraper |
+| Día | no se filtra: informa todo su catálogo como no disponible |
+| Alvear, Coto, Kilbel | no se filtra |
 
-## Migration
+## 2. Detección (`load/outliers.py`)
 
-Run this on the existing database before deploying:
+Mira `precio_lista`, que es lo que muestran la web y los índices. Corre todos
+los días sobre los últimos 3 días cargados y escribe `price_series.is_outlier`:
 
-```sql
-ALTER TABLE price_series ADD COLUMN is_outlier INTEGER DEFAULT 0;
+| Valor | Significado |
+|---|---|
+| 0 | Válido |
+| 1 | Error contra otras cadenas: dos o más fuentes coinciden y este precio difiere más de 3 veces |
+| 2 | Salto de más de 3 veces contra su historia que ninguna otra cadena confirma. Si se sostiene 7 días, se acepta |
+| 3 | Absurdamente barato para su categoría (lo caro no se marca) |
+| 4 | Precio nulo, cero o negativo |
+| 5 | Dudoso: difiere más de 3 veces de otra fuente y no se sabe cuál está mal. Se ocultan los dos |
+
+- Disco, Jumbo y Vea cuentan como **una** fuente: comparten catálogo y errores.
+- Alvear, Coto, Kilbel y La Anónima se vinculan por nombre. Si difieren de una
+  sola cadena con EAN, el error se les atribuye a ellas (suele ser una unidad
+  vinculada a un pack).
+- Un cambio de menos de 3 veces nunca se marca: puede ser una oferta.
+
+**En la web:** toda consulta que muestre precios lleva `is_outlier = 0`.
+
+## Rehacer la historia
+
+```
+python -m load.reconstruir_base data/prices.db data/prices_nueva.db data/raw
+python -m load.publicar_base data/prices_nueva.db respaldo.csv.gz
 ```
 
-Or execute `sql/migrate_add_outlier.sql`.
-
-## API Query Changes
-
-### Exclude outliers from all consumer-facing queries
-
-Add `AND is_outlier = 0` to every query that feeds the frontend. This filters out flagged prices while keeping them in the database for auditing.
-
-**Product detail / price by chain:**
-```sql
--- BEFORE
-SELECT cadena, precio_promo, precio_lista
-FROM price_series
-WHERE ean = ? AND fecha = ?
-
--- AFTER
-SELECT cadena, precio_promo, precio_lista
-FROM price_series
-WHERE ean = ? AND fecha = ? AND is_outlier = 0
-```
-
-**Price evolution (time series chart):**
-```sql
--- BEFORE
-SELECT fecha, precio_promo
-FROM price_series
-WHERE ean = ? AND cadena = ?
-ORDER BY fecha
-
--- AFTER
-SELECT fecha, precio_promo
-FROM price_series
-WHERE ean = ? AND cadena = ? AND is_outlier = 0
-ORDER BY fecha
-```
-
-**Aggregate price (average across chains):**
-```sql
--- BEFORE
-SELECT fecha, AVG(precio_promo) as precio_promedio
-FROM price_series
-WHERE ean = ?
-GROUP BY fecha
-
--- AFTER
-SELECT fecha, AVG(precio_promo) as precio_promedio
-FROM price_series
-WHERE ean = ? AND is_outlier = 0
-GROUP BY fecha
-```
-
-**Cheapest chain ("mas barato"):**
-```sql
--- BEFORE
-SELECT cadena, MIN(precio_promo)
-FROM price_series
-WHERE ean = ? AND fecha = ?
-
--- AFTER
-SELECT cadena, MIN(precio_promo)
-FROM price_series
-WHERE ean = ? AND fecha = ? AND is_outlier = 0
-```
-
-**Percentage change calculation:**
-```sql
--- Apply is_outlier = 0 to BOTH the current and previous date subqueries
-... AND is_outlier = 0
-```
-
-### Optional: expose outlier info in an admin/debug endpoint
-
-```sql
--- Count outliers by type for a date
-SELECT is_outlier, COUNT(*) as count
-FROM price_series
-WHERE fecha = ? AND is_outlier > 0
-GROUP BY is_outlier
-
--- List specific outliers with product info
-SELECT
-    ps.ean, cp.product_description, ps.cadena,
-    ps.precio_promo, ps.is_outlier
-FROM price_series ps
-JOIN canonical_products cp ON ps.ean = cp.ean
-WHERE ps.fecha = ? AND ps.is_outlier > 0
-ORDER BY ps.is_outlier, ps.precio_promo DESC
-```
-
-## Performance
-
-Add an index if outlier filtering slows down queries:
-
-```sql
-CREATE INDEX IF NOT EXISTS idx_price_series_outlier
-    ON price_series(ean, fecha, is_outlier);
-```
-
-## Summary
-
-The single rule: **add `AND is_outlier = 0` to every query that shows prices to users.** Keep all other logic unchanged. The ETL handles detection automatically on each run.
+El primero no modifica la base de origen. El segundo reemplaza los precios en
+Postgres.

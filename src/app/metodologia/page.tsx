@@ -48,15 +48,36 @@ export default async function MetodologiaPage() {
 
         <section className="space-y-4">
           <h2 className="font-display text-xl font-semibold text-zinc-50">
+            Control de precios
+          </h2>
+          <p>
+            Disco, Jumbo y Vea publican también productos que ya no venden, con
+            el precio que tenían la última vez. De esas cadenas se usan solo los
+            productos con stock. Antes del 28 de octubre de 2026 ese dato no se
+            guardaba, así que el stock está estimado; en Disco, hasta el 27 de
+            diciembre.
+          </p>
+          <p>
+            Después se descartan los precios imposibles: los que difieren más de
+            tres veces de los de otras cadenas, los que saltan más de tres veces
+            de un día para otro sin que otra cadena lo confirme y los que no
+            tienen sentido para su categoría. Disco, Jumbo y Vea son de la misma
+            empresa y cuentan como una sola fuente. Un cambio menor nunca se
+            descarta, porque puede ser una oferta.
+          </p>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="font-display text-xl font-semibold text-zinc-50">
             Índice por clase
           </h2>
           <p>
             Para cada mes calendario se toma el precio de lista promedio de cada
-            producto en cada cadena, sin los precios marcados como atípicos.
+            producto en cada cadena, sin los precios descartados en el control
+            anterior.
           </p>
           <p>
-            En Disco, Jumbo y Vea parte del catálogo tiene precios inválidos,
-            así que de esas cadenas entra solo el precio que coincide (entre la
+            De Disco, Jumbo y Vea entra solo el precio que coincide (entre la
             mitad y el doble) con el del mismo producto en otras cadenas.
           </p>
           <p>
